@@ -6,13 +6,16 @@ using UnityEngine.InputSystem;
 public class PlayerMovement : MonoBehaviour
 {
     public InputAction MoveAction;
-  
+    public InputAction SprintAction;
+    public InputAction SlowAction;
+
     Animator m_Animator;
 
-    
 
     public float walkSpeed = 1.0f;
     public float turnSpeed = 20f;
+    public float sprintMultiplier = 2.0f;
+    public float slowMultiplier = 0.5f;
 
     Rigidbody m_Rigidbody;
     Vector3 m_Movement;
@@ -20,14 +23,33 @@ public class PlayerMovement : MonoBehaviour
 
     void Start()
     {
+     
         m_Animator = GetComponent<Animator>();
 
         m_Rigidbody = GetComponent<Rigidbody>();
         MoveAction.Enable();
+
+        SprintAction.Enable();
+        SlowAction.Enable();
     }
 
     void FixedUpdate()
     {
+
+        bool isSprinting = SprintAction.IsPressed();
+        bool isSlowing = SlowAction.IsPressed();
+
+        float speed = walkSpeed;
+
+        if (isSprinting)
+        {
+            speed *= sprintMultiplier;
+        }
+        else if (isSlowing)
+        {
+            speed *= slowMultiplier;
+        }
+
         var pos = MoveAction.ReadValue<Vector2>();
 
         float horizontal = pos.x;
@@ -40,7 +62,7 @@ public class PlayerMovement : MonoBehaviour
         m_Rotation = Quaternion.LookRotation(desiredForward);
 
         m_Rigidbody.MoveRotation(m_Rotation);
-        m_Rigidbody.MovePosition(m_Rigidbody.position + m_Movement * walkSpeed * Time.deltaTime);
+        m_Rigidbody.MovePosition(m_Rigidbody.position + m_Movement * speed * Time.deltaTime);
 
         bool hasHorizontalInput = !Mathf.Approximately(horizontal, 0f);
         bool hasVerticalInput = !Mathf.Approximately(vertical, 0f);
